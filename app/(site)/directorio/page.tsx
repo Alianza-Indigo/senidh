@@ -26,7 +26,7 @@ type DirectoryParams = {
 
 const baseMetadata: Metadata = {
   title: "Directorio oficial",
-  description: "Directorio de representantes e interventores acreditados por SENIDH.",
+  description: "Consulta el directorio oficial de SENIDH y verifica la acreditación de representantes e interventores por nombre, estado o número de identificación.",
   alternates: { canonical: "/directorio" }
 };
 
@@ -54,8 +54,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const person = await findPerson(query);
   if (!person?.allowGoogleIndexing) return { ...baseMetadata, robots: { index: false, follow: false, noarchive: true } };
   return {
-    title: `${person.fullName} — Directorio oficial`,
-    description: `${person.fullName}, ${person.roleTitle}. Consulta su acreditación y vigencia en el Directorio oficial de SENIDH.`,
+    title: person.fullName,
+    description: `${person.fullName}, ${person.roleTitle}${person.stateName ? ` en ${person.stateName}` : ""}. Verifica su acreditación y vigencia en el directorio oficial de SENIDH.`,
     alternates: { canonical: `/directorio?credencial=${encodeURIComponent(person.verificationHash)}` },
     robots: { index: true, follow: true }
   };
@@ -68,7 +68,7 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
 
   if (credentialQuery) {
     const person = await findPerson(credentialQuery);
-    return <><PageHero title="Directorio oficial" description="Registro individual de representaciones e interventores autorizados por SENIDH."/><section className="section"><div className="container narrow">{person ? <PublicProfile person={person} fromQr/> : <div className="alert error"><strong>El código QR no corresponde a un registro del Directorio.</strong><p>La identificación no pudo ser confirmada. Comuníquese con SENIDH.</p></div>}<Link className="text-link" href="/directorio">← Consultar el Directorio general</Link></div></section></>;
+    return <><PageHero title={person?.allowGoogleIndexing ? person.fullName : "Directorio oficial"} description="Consulta el registro individual y verifica la acreditación y vigencia de la identificación emitida por SENIDH."/><section className="section"><div className="container narrow">{person ? <PublicProfile person={person} fromQr/> : <div className="alert error"><strong>El código QR no corresponde a un registro del Directorio.</strong><p>La identificación no pudo ser confirmada. Comuníquese con SENIDH.</p></div>}<Link className="text-link" href="/directorio">← Consultar el Directorio general</Link></div></section></>;
   }
 
   const filters = {

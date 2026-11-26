@@ -7,7 +7,7 @@ import { getSettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Contacto",
-  description: "Canal de contacto institucional de SENIDH.",
+  description: "Contacta a SENIDH por correo, WhatsApp o formulario institucional para consultas, información y seguimiento de tus comunicaciones.",
   alternates: { canonical: "/contacto" }
 };
 
