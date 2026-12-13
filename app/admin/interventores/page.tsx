@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { interventores } from "@/db/schema";
 import { revokeInterventor } from "@/lib/actions";
 import { publicStatus } from "@/lib/credentials";
+import { accentInsensitiveContains, normalizedText } from "@/lib/search";
 
 const PAGE_SIZE = 50;
 
@@ -49,7 +50,7 @@ export default async function InterventoresPage({ searchParams }: { searchParams
     orden: ["recientes", "nombre", "estado", "numero"].includes(params.orden ?? "") ? params.orden! : "recientes"
   };
   const conditions: SQL[] = [];
-  if (filters.nombre) conditions.push(ilike(interventores.fullName, `%${filters.nombre}%`));
+  if (filters.nombre) conditions.push(accentInsensitiveContains(interventores.fullName, filters.nombre));
   if (filters.estado) conditions.push(eq(interventores.stateName, filters.estado));
   if (filters.numero) conditions.push(ilike(interventores.credentialNumber, `%${filters.numero}%`));
   if (status) conditions.push(eq(interventores.status, status));
@@ -64,9 +65,9 @@ export default async function InterventoresPage({ searchParams }: { searchParams
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(requestedPage, totalPages);
   const ordering = filters.orden === "nombre"
-    ? [asc(interventores.fullName)]
+    ? [asc(normalizedText(interventores.fullName))]
     : filters.orden === "estado"
-      ? [asc(interventores.stateName), asc(interventores.fullName)]
+      ? [asc(normalizedText(interventores.stateName)), asc(normalizedText(interventores.fullName))]
       : filters.orden === "numero"
         ? [asc(interventores.credentialNumber)]
         : [desc(interventores.createdAt)];
