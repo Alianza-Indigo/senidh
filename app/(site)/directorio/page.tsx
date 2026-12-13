@@ -11,6 +11,7 @@ import { interventores } from "@/db/schema";
 import { publicStatus } from "@/lib/credentials";
 import { showInterventorPhotos } from "@/lib/features";
 import { interventorPhotoUrl } from "@/lib/interventor-photo";
+import { accentInsensitiveContains, normalizedText } from "@/lib/search";
 
 const PAGE_SIZE = 24;
 
@@ -80,10 +81,10 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
   };
   const requestedPage = Math.max(1, Number.parseInt(params.pagina ?? "1", 10) || 1);
   const conditions: SQL[] = [eq(interventores.allowGoogleIndexing, true)];
-  if (filters.nombre) conditions.push(ilike(interventores.fullName, `%${filters.nombre}%`));
+  if (filters.nombre) conditions.push(accentInsensitiveContains(interventores.fullName, filters.nombre));
   if (filters.estado) conditions.push(eq(interventores.stateName, filters.estado));
   if (filters.numero) conditions.push(ilike(interventores.credentialNumber, `%${filters.numero}%`));
-  if (filters.municipio) conditions.push(ilike(interventores.municipality, `%${filters.municipio}%`));
+  if (filters.municipio) conditions.push(accentInsensitiveContains(interventores.municipality, filters.municipio));
   const where = and(...conditions);
 
   const [stateRows, totalRows] = await Promise.all([
@@ -94,10 +95,10 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(requestedPage, totalPages);
   const ordering = filters.orden === "estado"
-    ? [asc(interventores.stateName), asc(interventores.fullName)]
+    ? [asc(normalizedText(interventores.stateName)), asc(normalizedText(interventores.fullName))]
     : filters.orden === "numero"
       ? [asc(interventores.credentialNumber)]
-      : [asc(interventores.fullName)];
+      : [asc(normalizedText(interventores.fullName))];
   const people = await db.select().from(interventores).where(where).orderBy(...ordering).limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE);
 
   return <>
